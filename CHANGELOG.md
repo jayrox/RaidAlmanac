@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
-## Unreleased
+## 0.1.0
 
 - Your guild's raid-helper.xyz calendar in the game: the month, each raid's details, and everyone who signed up by role.
 - A sync tool that fetches the calendar for the addon. Only one person in the guild needs it, and it works without an API key.
