@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
-## Unreleased
+## 0.2.0
 
 - Shorter tooltips on the roster. The hint to click a name only shows when you can set anybody's character.
 
