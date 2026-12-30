@@ -502,6 +502,22 @@ do
   for _, row in ipairs(win.rows) do row.right.SetTextColor = nil end
   cat.ns.db.events = kept; cat.ns.Refresh()
 end
+do  -- a name's tooltip
+  local tip, row = {}, win.rows[2]
+  local kept, can, presence = row.signup, cat.ns.CanPick, cat.ns.Presence
+  cat.env.GameTooltip.AddLine = function(_, text) tip[#tip + 1] = text end
+  local function Tip(name, character, leader)
+    tip, row.signup = {}, { name = name, class = "", spec = "" }
+    cat.ns.CanPick = function() return leader end
+    cat.ns.Presence = function() return { status = "offline", character = character, how = "the name" } end
+    row:GetScript("OnEnter")(row)
+    return table.concat(tip, "/")
+  end
+  check("tooltip: a leader sees the character, and that it can be changed", Tip("GRIMOLD", "Grimold Boom", true) == "GRIMOLD/Offline/Grimold Boom/Click to change character")
+  check("tooltip: no hint for others", Tip("GRIMOLD", "Grimold Boom", false) == "GRIMOLD/Offline/Grimold Boom")
+  check("tooltip: the same name isn't said twice", Tip("Moss Lantern", "Moss Lantern", false) == "Moss Lantern/Offline")
+  row.signup, cat.ns.CanPick, cat.ns.Presence, cat.env.GameTooltip.AddLine = kept, can, presence, nil
+end
 do  -- the list's layout, with a full raid: 5 groups of 8
   local people = {}
   for i = 1, 40 do people[i] = { name = "P" .. i, class = "Tank", spec = "Arms", role = "Group " .. math.ceil(i / 8), status = "primary" } end

@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## Unreleased
+
+- Shorter tooltips on the roster. The hint to click a name only shows when you can set anybody's character.
+
 ## 0.1.0
 
 - Your guild's raid-helper.xyz calendar in the game: the month, each raid's details, and everyone who signed up by role.

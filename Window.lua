@@ -334,8 +334,8 @@ local function BuildSide()
             GameTooltip:SetOwner(self, "ANCHOR_LEFT")
             GameTooltip:AddLine(Safe(self.signup.name), ACCENT[1], ACCENT[2], ACCENT[3])
             GameTooltip:AddLine(SAY[p.status], unpack(DOT[p.status] or LABEL))
-            if p.character then GameTooltip:AddLine(p.character .. ", known by " .. p.how, 0.8, 0.8, 0.8) end
-            GameTooltip:AddLine(ns.CanPick() and "Click: pick their character from the guild" or "Click: say that this is you", 0.8, 0.8, 0.8)
+            if p.character and ns.Canon(p.character) ~= ns.Canon(self.signup.name) then GameTooltip:AddLine(p.character, 0.8, 0.8, 0.8) end
+            if ns.CanPick() then GameTooltip:AddLine("Click to change character", FAINT[1], FAINT[2], FAINT[3]) end
             GameTooltip:Show()
         end)
         row:SetScript("OnLeave", function() GameTooltip:Hide() end)
