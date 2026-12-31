@@ -22,6 +22,8 @@ It needs [Python](https://www.python.org), and the `tools` folder from [GitHub](
 4. The first time, restart WoW. After that, type `/reload` (or click **Reload** on the calendar) to load what was read.
 5. Log in on a character in the guild and answer **Yes** when asked whether to share the calendar with it.
 
+When another guild member adds a raid, the addon tells you on screen to type `/reload` so the tool can read it, and about ten minutes later to `/reload` again to load it. It waits until you're out of combat and out of any dungeon or raid. Only people with the sync tool see this.
+
 Anybody in the guild can do step 2, with or without the tool: the raid's id goes to everyone, and the tool of whoever runs it reads that raid from then on.
 
 A key saves pasting links:

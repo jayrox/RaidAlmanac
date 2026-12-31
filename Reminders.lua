@@ -125,4 +125,4 @@ function ns.StartReminders()
     After(EVERY, Loop)
 end
 
-ns.In, ns.Describe, ns.CheckReminders = In, Describe, Check
+ns.In, ns.Describe, ns.CheckReminders, ns.Banner = In, Describe, Check, Banner

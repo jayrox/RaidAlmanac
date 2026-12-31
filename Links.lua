@@ -11,6 +11,7 @@ local Now = ns.Now
 local KEEP = 14 * 86400   -- how long an id nobody could read is kept
 local MOST = 30           -- ids waiting at once: enough for a guild, and somebody sending rubbish can't fill the list
 local QUIET = 60          -- seconds before the same ids are sent again
+local READ = 660          -- seconds the sync tool gets to read an id: it looks every 10 minutes with --watch 10
 
 local told = -QUIET       -- when they were last sent, by anybody
 local pending
@@ -55,6 +56,9 @@ function ns.ReceiveLinks(text)
     if pending then pending.off = true; pending = nil end
 end
 
+-- the sync tool's file is only there for those who run it
+local function HasTool() return type(RaidAlmanacImport) == "table" end
+
 -- a raid's raid-helper link, or its Discord message link: the id is the last number in both. Returns true, or false and why.
 function ns.AddLink(text)
     local id
@@ -65,7 +69,8 @@ function ns.AddLink(text)
     if ns.db.events[id] then return false, "That raid is on the calendar already: " .. ns.Describe(ns.db.events[id]) end
     if not Keep(id) and not ns.db.toRead[id] then return false, "Too many raids are waiting to be read already." end
     if ns.Shares() then Tell() end
-    return true, type(RaidAlmanacImport) == "table" and "Added. Type /reload, run your sync tool, then /reload again to see it."
+    if HasTool() then ns.db.nudged[id] = ns.db.nudged[id] or 1 end   -- the answer below says it already
+    return true, HasTool() and "Added. Type /reload, run your sync tool, then /reload again to see it."
         or "Added. It shows up once a guild member with the sync tool has read it."
 end
 
@@ -75,6 +80,49 @@ function ns.SaveFollow()
     for id, e in pairs(ns.db.events) do if e.start > since then ids[#ids + 1] = id end end
     table.sort(ids)
     ns.db.follow = (ns.db.server or "0") .. ";" .. table.concat(ids, ",")
+end
+
+---------------------------------------------------------------------------
+-- Reminders to /reload, for whoever has the sync tool: once so that the tool can see a new id, and once more when it has
+-- had time to read the raid. Each is given once a raid, and never in a fight or an instance.
+---------------------------------------------------------------------------
+local since, written = 0, {}   -- when this session began, and the ids the game had saved by then
+
+local function Nudge(title, line)
+    ns.Banner(title, line)
+    ns.Notice(title .. ". " .. line)
+end
+
+local function CheckNudges()
+    local nudged, waits = ns.db.nudged, {}
+    local new, ready = {}, {}
+    for _, id in ipairs(Waiting()) do
+        waits[id] = true
+        if not written[id] then
+            if not nudged[id] then new[#new + 1] = id end
+        elseif nudged[id] ~= 2 and GetTime() - since >= READ then ready[#ready + 1] = id end
+    end
+    for id in pairs(nudged) do if not waits[id] then nudged[id] = nil end end
+    if not HasTool() or ns.Ask(InCombatLockdown) or ns.Ask(IsInInstance) then return end
+    if #new > 0 then
+        for _, id in ipairs(new) do nudged[id] = 1 end
+        Nudge(#new == 1 and "A guild member added a raid" or "Guild members added " .. #new .. " raids",
+            "Type /reload so your sync tool can read " .. (#new == 1 and "it" or "them"))
+    elseif #ready > 0 then
+        for _, id in ipairs(ready) do nudged[id] = 2 end
+        Nudge(#ready == 1 and "A raid is waiting to be loaded" or #ready .. " raids are waiting to be loaded",
+            "If your sync tool is running, type /reload to see " .. (#ready == 1 and "it" or "them"))
+    end
+end
+
+function ns.StartNudges()
+    since = GetTime()
+    for _, id in ipairs(Waiting()) do written[id] = true end
+    local function Loop()
+        pcall(CheckNudges)
+        ns.After(20, Loop)
+    end
+    ns.After(20, Loop)
 end
 
 ---------------------------------------------------------------------------

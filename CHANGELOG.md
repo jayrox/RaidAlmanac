@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## Unreleased
+
+- If you run the sync tool, you're told on screen when a guild member adds a raid, so you can type `/reload` for the tool to read it. About ten minutes later you're reminded to `/reload` again to load it.
+
 ## 0.2.0
 
 - Shorter tooltips on the roster. The hint to click a name only shows when you can set anybody's character.

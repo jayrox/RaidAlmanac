@@ -112,6 +112,7 @@ end
 --   guild   = the only guild it's shared with
 --   fetched = the newest time any of it was read from raid-helper, full = when the whole list was (see Data.lua)
 --   toRead  = raids known only by their id so far, follow = the ids the sync tool should read (see Links.lua)
+--   nudged  = { [id] = 1 or 2 }: which reminders to /reload were given for a raid in toRead
 --   events  = { [id] = event }          see Data.lua
 --   chars   = { [character name] = true }, me = another name you sign up under
 --   matches = who is who, leaders = { n = ranks, t = when }    see Match.lua
@@ -132,6 +133,7 @@ local function InitDB()
     db.remind, db.reminded = nil, nil
     db.fetched = db.fetched or 0
     db.toRead = db.toRead or {}   -- raids known only by their id so far: [id] = when it was added (see Links.lua)
+    db.nudged = db.nudged or {}
     db.full = db.full or { at = 0, from = 0, to = 0 }
     for _, e in pairs(db.events) do e.read = e.read or e.changed or 0; e.changed = nil end   -- before raids had their own
     db.from, db.to, db.source = nil, nil, nil

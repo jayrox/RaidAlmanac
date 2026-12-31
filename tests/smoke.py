@@ -913,6 +913,40 @@ ivo.cmd("add"); local box = ivo.env.RaidAlmanacAdd.box
 box:SetText("nothing"); box:GetScript("OnEnterPressed")(box)
 check("links: the window says what's wrong", ivo.env.RaidAlmanacAdd.say:GetText():find("isn't a raid's link", 1, true))
 logout(ivo); logout(tess)
+
+---------------------------------------------------------------- the one with the tool is told to reload
+local RAID = "1234567890123456780"
+local function Alerted(c, text) local b = c.env.RaidAlmanacAlert; return b and b:IsShown() and b.title:GetText() == text end
+local NEW, READY = "A guild member added a raid", "A raid is waiting to be loaded"
+local base = File(NOW + math.floor(clock), { ["2001"] = "One" })
+local abe, bea, cid = Client("Abe", "Relay", base, Bound("Relay")), Client("Bea", "Relay"), Client("Cid", "Relay")
+run(150)
+local kept = logout(abe)
+cid.cmd("add https://raid-helper.xyz/event/" .. RAID); run(3600); logout(cid); run(600)
+check("reload: no word of it to those without the tool", not bea.saw("/reload") and not cid.saw("/reload"))
+abe = Client("Abe", "Relay", base, kept); abe.env.IsInInstance = function() return true, "raid" end
+run(300)
+check("reload: not in a raid", abe.ns.db.toRead[RAID] and not abe.saw(NEW))
+abe.env.IsInInstance = nil; abe.combat = true; run(60)
+check("reload: not in a fight", not abe.saw(NEW))
+abe.combat = false; run(21)
+check("reload: told once a member's raid came in, by one who relayed it", Alerted(abe, NEW) and abe.saw("Type /reload so your sync tool can read it"))
+abe.lines = {}; run(3000)
+check("reload: and only once", not abe.saw(NEW) and not abe.saw(READY))
+abe.fire("PLAYER_LOGOUT")
+check("reload: the tool can see the id then", abe.ns.db.follow:find(RAID, 1, true))
+abe = Client("Abe", "Relay", base, logout(abe)); run(600)
+check("reload: the tool gets its ten minutes", not abe.saw(READY) and not abe.saw(NEW))
+run(81)
+check("reload: then a second reminder", abe.saw(READY))
+abe = Client("Abe", "Relay", base, logout(abe)); run(1500)
+check("reload: which isn't repeated when the tool isn't running", not abe.saw(READY) and not abe.saw(NEW))
+abe = Client("Abe", "Relay", File(NOW + math.floor(clock), { ["2001"] = "One", [RAID] = "Relayed" }), logout(abe)); run(1500)
+check("reload: the raid reaches the member who passed it on", Has(bea, RAID) == "Relayed")
+check("reload: nothing more to say", not abe.saw(READY) and not abe.saw(NEW) and next(abe.ns.db.nudged) == nil)
+abe.cmd("add https://raid-helper.xyz/event/1234567890123456781"); run(60)
+check("reload: adding one yourself says it right away, not twice", abe.saw("Added. Type /reload") and not abe.saw(NEW))
+logout(abe); logout(bea)
 local fresh = Client("New", nil)
 fresh.cmd("show"); fresh.cmd("next"); fresh.cmd("sync"); run(30)
 local replaced, added = {}, {}
