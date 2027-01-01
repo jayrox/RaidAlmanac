@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
+## Unreleased
+
+- Shorter tooltips on the calendar's buttons and the character list.
+
 ## 0.3.0
 
 - If you run the sync tool, you're told on screen when a guild member adds a raid, so you can type `/reload` for the tool to read it. About ten minutes later you're reminded to `/reload` again to load it.

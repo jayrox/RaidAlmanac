@@ -377,14 +377,14 @@ local function Build()
     on:SetPoint("TOPLEFT", 348, -14)
     local now = TextButton(win, "Today", 44, "Today", "Back to this month.", function() Show(Now()); Refresh() end)
     now:SetPoint("TOPLEFT", 376, -14)
-    local sync = TextButton(win, "Sync", 40, "Sync with the guild", "Compares your calendar with the guild's, and the newest one wins.\n/almanac sync",
+    local sync = TextButton(win, "Sync", 40, "Sync with guild", "/almanac sync",
         function() ns.SyncNow() end)
     sync:SetPoint("TOPLEFT", 428, -14)
-    local reload = TextButton(win, "Reload", 48, "Reload the game's interface",
-        "Reads what your sync tool fetched since you logged in. Guild members' updates arrive without this.",
+    local reload = TextButton(win, "Reload", 48, "Reload UI",
+        "Loads new raids from your sync tool.",
         function() pcall((C_UI and C_UI.Reload) or ReloadUI) end)
     reload:SetPoint("TOPLEFT", 476, -14)
-    local add = TextButton(win, "Add", 34, "Add a raid by its link", "For a raid that's missing. Anybody can, without a key.\n/almanac add <link>",
+    local add = TextButton(win, "Add", 34, "Add a raid", "Paste its raid-helper link.\n/almanac add <link>",
         function() ns.OpenAdd() end)
     add:SetPoint("TOPLEFT", 532, -14)
 

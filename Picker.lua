@@ -107,10 +107,10 @@ local function Build()
         win.rows[i] = row
     end
 
-    win.clear = TextButton(win, "Match by name", 90, "Match by name", "Takes the match away. A shared one goes for the whole guild.", function() Pick(nil) end)
+    win.clear = TextButton(win, "Match by name", 90, "Match by name", "Clears the character picked here.", function() Pick(nil) end)
     win.clear:SetPoint("BOTTOMLEFT", PAD, 8)
-    win.others = TextButton(win, "Show the whole guild", 130, "Match others, only for you",
-        "Turns testing on: you can pick anybody's character, and only you see it. Leaders' matches are the ones the guild shares.\n/almanac testing",
+    win.others = TextButton(win, "Show the whole guild", 130, "Show the whole guild",
+        "Pick anyone's character. Only you see it.\n/almanac testing",
         function() ns.SetTesting(true); ns.AskRoster(); ns.OpenPicker(signup) end)
     win.others:SetPoint("BOTTOMLEFT", PAD, 8)
     win.more = Text(win, "GameFontNormalSmall", "RIGHT")
