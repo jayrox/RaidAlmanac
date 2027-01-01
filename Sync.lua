@@ -323,6 +323,31 @@ local function GotHello(server, version, digest)
     if older then SayHello() end                   -- so that they hear there's a newer version
 end
 
+-- who in the guild the addon has heard from, for /almanac heard
+local REMEMBER = 30 * 86400
+local function Note(who, version)
+    local all = ns.db.heard
+    local h = all[who] or { n = 0 }
+    h.t, h.n, h.v = Now(), h.n + 1, version or h.v
+    all[who] = h
+end
+
+function ns.PrintHeard()
+    local all, list = ns.db.heard, {}
+    for who, h in pairs(all) do
+        if Now() - h.t > REMEMBER then all[who] = nil else list[#list + 1] = who end
+    end
+    if not Shares() then ns.print_("Sharing is off, or this isn't the calendar's guild: nobody is listened to.") end
+    if #list == 0 then ns.print_("Nobody else's Raid Almanac has been heard from yet."); return end
+    table.sort(list, function(a, b) if all[a].t ~= all[b].t then return all[a].t > all[b].t end return a < b end)
+    ns.print_("Heard from " .. #list .. (#list == 1 and " guild member:" or " guild members:"))
+    for i = 1, math.min(20, #list) do
+        local h = all[list[i]]
+        ns.print_(string.format("%s: %s (%s), %s%d message%s", ns.Safe(list[i]), ns.Ago(h.t), date("%a %H:%M", h.t),
+            h.v and "version " .. h.v .. ", " or "", h.n, h.n == 1 and "" or "s"))
+    end
+end
+
 local function Receive(prefix, text, channel, who)
     prefix, text, channel, who = Plain(prefix), Plain(text), Plain(channel), Plain(who)
     if prefix ~= PREFIX or channel ~= "GUILD" or type(text) ~= "string" or type(who) ~= "string" then return end
@@ -333,12 +358,16 @@ local function Receive(prefix, text, channel, who)
     if kind == "H" then
         version, digest = rest:match("^([%d%.]+);(%x+)")
         if not version then return end
+        Note(who, version)
         SawVersion(version, protocol, ns.Safe(who))
         if protocol ~= VERSION then
             if tonumber(protocol) < tonumber(VERSION) then SayHello() end
             return
         end
-    elseif protocol ~= VERSION then return end
+    else
+        Note(who)
+        if protocol ~= VERSION then return end
+    end
     local db = ns.db
     ns.stats.received = ns.stats.received + 1
     if server ~= "0" and db.server and server ~= db.server then return end
@@ -378,7 +407,7 @@ end
 function ns.BindGuild()
     local guild = Guild()
     if not guild then ns.print_("You're not in a guild."); return end
-    if ns.db.guild and ns.db.guild ~= guild then ns.db.matches, ns.db.leaders = {}, nil end   -- other people
+    if ns.db.guild and ns.db.guild ~= guild then ns.db.matches, ns.db.leaders, ns.db.heard = {}, nil, {} end   -- other people
     ns.db.guild, ns.db.share = guild, true
     ns.print_("The calendar is shared with <" .. ns.Safe(guild) .. ">.")
     Hello()

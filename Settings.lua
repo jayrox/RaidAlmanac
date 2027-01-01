@@ -230,6 +230,7 @@ SlashCmdList["RAIDALMANAC"] = function(input)
             print_(Safe(say))
         end
     elseif cmd == "sync" then ns.SyncNow()
+    elseif cmd == "heard" then ns.PrintHeard() -- left out of the help and the README on purpose
     elseif cmd == "guild" then ns.BindGuild()
     elseif cmd == "share" and (rest == "on" or rest == "off") then
         SetShare(rest == "on")

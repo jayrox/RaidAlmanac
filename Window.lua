@@ -180,7 +180,7 @@ local function Age(e)
     if not db.server then return "No calendar yet. It comes from a guild member who has it, or from the sync tool (see the README)." end
     local read = e and e.read or db.fetched
     local ago = math.max(0, Now() - read)
-    local when = ago < 90 and "just now" or (ns.In(ago):gsub("^in ", "") .. " ago")
+    local when = ns.Ago(read)
     local text = (e and "This raid was read " or "raid-helper was read ") .. when
     if e then text = text .. (e.source and ", from " .. Safe(e.source) or ", by your sync tool") end
     local old = e and e.start > Now() and ago > (e.start - Now() < 86400 and 2 * 3600 or 86400)

@@ -946,6 +946,23 @@ check("reload: the raid reaches the member who passed it on", Has(bea, RAID) == 
 check("reload: nothing more to say", not abe.saw(READY) and not abe.saw(NEW) and next(abe.ns.db.nudged) == nil)
 abe.cmd("add https://raid-helper.xyz/event/1234567890123456781"); run(60)
 check("reload: adding one yourself says it right away, not twice", abe.saw("Added. Type /reload") and not abe.saw(NEW))
+
+---------------------------------------------------------------- who has been heard from
+abe.lines = {}; abe.cmd("heard")
+check("heard: who, when and their version", abe.saw("Heard from 2 guild members:") and abe.saw("Cid-TestRealm: ") and abe.saw("Bea-TestRealm: ") and abe.saw("version 0.1.0, ") and not abe.saw("Abe-"))
+local count = abe.ns.db.heard["Bea-TestRealm"].n
+abe.fire("CHAT_MSG_ADDON", "SomeAddon", "H;2;0;0.1.0;ab", "GUILD", "Odd-TestRealm")
+abe.fire("CHAT_MSG_ADDON", "RaidAlmanac", "A;2;0;0;5", "GUILD", "Bea-TestRealm")
+abe.fire("CHAT_MSG_ADDON", "RaidAlmanac", "H;9;0;0.0.9;ab", "GUILD", "Old-TestRealm")
+abe.lines = {}; abe.cmd("heard")
+check("heard: counts every message, other versions too, and no other addon's", abe.ns.db.heard["Bea-TestRealm"].n == count + 1
+  and abe.saw("Old-TestRealm: just now") and abe.saw("version 0.0.9, 1 message") and not abe.saw("Odd-"))
+abe = Client("Abe", "Relay", nil, logout(abe)); abe.cmd("heard")
+check("heard: kept after a /reload", abe.saw("Bea-TestRealm: "))
+abe.ns.db.heard["Bea-TestRealm"].t = 0; abe.lines = {}; abe.cmd("heard")
+check("heard: forgotten after a month", not abe.saw("Bea-"))
+local lone = Client("Lone", "Alone"); lone.cmd("heard")
+check("heard: nobody yet", lone.saw("Nobody else's")); logout(lone)
 logout(abe); logout(bea)
 local fresh = Client("New", nil)
 fresh.cmd("show"); fresh.cmd("next"); fresh.cmd("sync"); run(30)

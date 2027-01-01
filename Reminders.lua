@@ -15,6 +15,12 @@ local function In(seconds)
     return Say(math.floor(m / 1440 + 0.5), "day")
 end
 
+-- how long ago a time was
+local function Ago(t)
+    local seconds = math.max(0, Now() - t)
+    return seconds < 90 and "just now" or (In(seconds):gsub("^in ", "") .. " ago")
+end
+
 local function Answer(e)
     local answer, coming = ns.MyAnswer(e)
     if not answer then return "|cffff8866you haven't signed up|r" end
@@ -125,4 +131,4 @@ function ns.StartReminders()
     After(EVERY, Loop)
 end
 
-ns.In, ns.Describe, ns.CheckReminders, ns.Banner = In, Describe, Check, Banner
+ns.In, ns.Ago, ns.Describe, ns.CheckReminders, ns.Banner = In, Ago, Describe, Check, Banner
