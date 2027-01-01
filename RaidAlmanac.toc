@@ -2,7 +2,7 @@
 ## Title: Raid Almanac
 ## Notes: Your guild's raid-helper.xyz calendar in the game: who signed up, when it starts, and a reminder before it does. Shared between guild members who run the addon.
 ## Author: Jayrox
-## Version: 0.2.0
+## Version: 0.3.0
 ## IconTexture: Interface\Icons\INV_Misc_PocketWatch_01
 ## OptionalDeps: RaidAlmanac_Data
 ## SavedVariables: RaidAlmanacDB
