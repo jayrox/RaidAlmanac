@@ -16,7 +16,10 @@ Addons can't read websites, so a small tool outside the game does it. At least o
 
 It needs [Python](https://www.python.org), and the `tools` folder from [GitHub](https://github.com/jayrox/RaidAlmanac): packaged releases of the addon leave it out.
 
-1. Run `py tools\raidhelper_sync.py setup`. Give it your calendar's link and your AddOns folder, and press Enter at the keys you don't have.
+1. Run `py tools\raidhelper_sync.py setup` and answer its questions:
+   - **Calendar link**: your Discord server's calendar on raid-helper.xyz. It looks like `https://raid-helper.xyz/calendar/123456789012345678`.
+   - **API keys**: optional. Press Enter to skip them.
+   - **AddOns folder**: press Enter if the folder it shows is right. Otherwise paste the path to `World of Warcraft\_forever_\Interface\AddOns`.
 2. In the game, click **Add** on the calendar and paste a raid's link: its raid-helper link, or **Copy Message Link** from its post in Discord. Then type `/reload`.
 3. Run `py tools\raidhelper_sync.py` to read the raids. Add `--watch 10` to keep reading them every 10 minutes while you play.
 4. The first time, restart WoW. After that, type `/reload` (or click **Reload** on the calendar) to load what was read.
